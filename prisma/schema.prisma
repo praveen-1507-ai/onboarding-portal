@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  HR
+  IT
+  MANAGER
+}
+
+enum EmployeeStatus {
+  ONBOARDING
+  ACTIVE
+  OFFBOARDING
+  EXITED
+}
+
+enum TaskStatus {
+  PENDING
+  DONE
+}
+
+enum DocStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum AssetStatus {
+  AVAILABLE
+  ALLOCATED
+}
+
+enum ExitStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum ChecklistTeam {
+  IT
+  HR
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime   @default(now())
+  team         Employee[] @relation("ManagerTeam")
+}
+
+model Department {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  createdAt    DateTime      @default(now())
+  designations Designation[]
+  employees    Employee[]
+}
+
+model Designation {
+  id           String     @id @default(cuid())
+  name         String
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  employees    Employee[]
+
+  @@unique([name, departmentId])
+}
+
+model Employee {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  phone         String
+  departmentId  String
+  designationId String
+  managerId     String?
+  joiningDate   DateTime
+  status        EmployeeStatus @default(ONBOARDING)
+  createdAt     DateTime       @default(now())
+
+  department   Department       @relation(fields: [departmentId], references: [id])
+  designation  Designation      @relation(fields: [designationId], references: [id])
+  manager      User?            @relation("ManagerTeam", fields: [managerId], references: [id])
+  tasks        OnboardingTask[]
+  documents    Document[]
+  allocations  AssetAllocation[]
+  exitRequests ExitRequest[]
+}
+
+model OnboardingTask {
+  id           String     @id @default(cuid())
+  employeeId   String
+  title        String
+  assignedRole Role
+  status       TaskStatus @default(PENDING)
+  dueDate      DateTime?
+  completedAt  DateTime?
+  employee     Employee   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model Document {
+  id         String    @id @default(cuid())
+  employeeId String
+  type       String
+  fileUrl    String?
+  status     DocStatus @default(PENDING)
+  remarks    String?
+  createdAt  DateTime  @default(now())
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model Asset {
+  id          String            @id @default(cuid())
+  type        String
+  serialNo    String            @unique
+  status      AssetStatus       @default(AVAILABLE)
+  createdAt   DateTime          @default(now())
+  allocations AssetAllocation[]
+}
+
+model AssetAllocation {
+  id             String    @id @default(cuid())
+  assetId        String
+  employeeId     String
+  allocatedOn    DateTime  @default(now())
+  returnedOn     DateTime?
+  returnVerified Boolean   @default(false)
+  asset          Asset     @relation(fields: [assetId], references: [id])
+  employee       Employee  @relation(fields: [employeeId], references: [id])
+}
+
+model ExitRequest {
+  id             String          @id @default(cuid())
+  employeeId     String
+  reason         String
+  lastWorkingDay DateTime
+  status         ExitStatus      @default(PENDING)
+  managerRemarks String?
+  createdAt      DateTime        @default(now())
+  employee       Employee        @relation(fields: [employeeId], references: [id])
+  checklist      ExitChecklist[]
+}
+
+model ExitChecklist {
+  id            String        @id @default(cuid())
+  exitRequestId String
+  item          String
+  team          ChecklistTeam
+  done          Boolean       @default(false)
+  exitRequest   ExitRequest   @relation(fields: [exitRequestId], references: [id], onDelete: Cascade)
+}

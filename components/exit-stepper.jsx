@@ -2,7 +2,7 @@ import { Check, X } from "lucide-react";
 
 const circle = {
   done: "bg-green-600 text-white",
-  current: "bg-slate-900 text-white",
+  current: "bg-primary text-white",
   pending: "bg-slate-200 text-slate-500",
   rejected: "bg-red-600 text-white",
 };

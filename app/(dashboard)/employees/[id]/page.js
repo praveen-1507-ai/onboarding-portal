@@ -94,7 +94,7 @@ export default async function EmployeeDetailPage({ params }) {
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
               <div
-                className="h-full bg-slate-900"
+                className="h-full bg-primary"
                 style={{ width: `${percent}%` }}
               />
             </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Users, UserCheck, UserPlus, UserMinus } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import DashboardCharts from "@/components/dashboard-charts";
@@ -58,10 +59,10 @@ export default async function DashboardPage() {
   ]);
 
   const cards = [
-    { title: "Total Employees", value: total },
-    { title: "Active", value: active },
-    { title: "Onboarding", value: onboarding },
-    { title: "Offboarding", value: offboarding },
+    { title: "Total Employees", value: total, icon: Users, tone: "bg-indigo-50 text-indigo-600" },
+    { title: "Active", value: active, icon: UserCheck, tone: "bg-emerald-50 text-emerald-600" },
+    { title: "Onboarding", value: onboarding, icon: UserPlus, tone: "bg-amber-50 text-amber-600" },
+    { title: "Offboarding", value: offboarding, icon: UserMinus, tone: "bg-rose-50 text-rose-600" },
   ];
 
   const deptData = departments
@@ -87,32 +88,57 @@ export default async function DashboardPage() {
     { name: "Rejected", value: exitCounts[3] },
   ];
 
+  const today = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">
-          Welcome back, {user?.name}
-        </h1>
-        <p className="text-sm text-slate-600">
-          {isManager
-            ? "Here is an overview of your team."
-            : "Here is an overview of your organisation."}
-        </p>
+      {/* Welcome banner */}
+      <div
+        className="relative overflow-hidden rounded-2xl p-6 text-white md:p-8"
+        style={{
+          background: "linear-gradient(120deg, var(--hero-from), var(--hero-to))",
+        }}
+      >
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+        <div className="absolute -bottom-12 right-24 h-32 w-32 rounded-full bg-white/10" />
+        <div className="relative">
+          <p className="text-sm text-indigo-100">{today}</p>
+          <h1 className="mt-1 text-2xl font-semibold md:text-3xl">
+            Welcome back, {user?.name}
+          </h1>
+          <p className="mt-1 text-sm text-indigo-100">
+            {isManager
+              ? "Here is an overview of your team."
+              : "Here is an overview of your organisation."}
+          </p>
+        </div>
       </div>
 
+      {/* KPI cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
-          <Card key={c.title}>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">
-                {c.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">{c.value}</p>
-            </CardContent>
-          </Card>
-        ))}
+        {cards.map((c) => {
+          const Icon = c.icon;
+          return (
+            <Card key={c.title} className="transition-shadow hover:shadow-md">
+              <CardContent className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-500">{c.title}</p>
+                  <p className="mt-1 text-3xl font-bold">{c.value}</p>
+                </div>
+                <span
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${c.tone}`}
+                >
+                  <Icon className="h-6 w-6" />
+                </span>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       <DashboardCharts
@@ -157,7 +183,7 @@ export default async function DashboardPage() {
                     <div className="flex flex-1 items-center gap-3 sm:max-w-sm">
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
                         <div
-                          className="h-full bg-slate-900"
+                          className="h-full rounded-full bg-primary"
                           style={{ width: `${percent}%` }}
                         />
                       </div>

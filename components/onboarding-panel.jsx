@@ -192,7 +192,7 @@ export default function OnboardingPanel({
         <CardContent className="space-y-4">
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
             <div
-              className="h-full bg-slate-900 transition-all"
+              className="h-full bg-primary transition-all"
               style={{ width: `${state.percent}%` }}
             />
           </div>
@@ -222,7 +222,7 @@ export default function OnboardingPanel({
             onClick={() => setTab(t.key)}
             className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               tab === t.key
-                ? "bg-slate-900 text-white"
+                ? "bg-primary text-white"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >

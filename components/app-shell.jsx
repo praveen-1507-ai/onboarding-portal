@@ -10,63 +10,52 @@ import {
   ClipboardCheck,
   Laptop,
   UserMinus,
+  UserPlus,
   FileBarChart,
   Menu,
   X,
   Briefcase,
+  ArrowUp,
 } from "lucide-react";
+import { DropdownButton, FloatingActions } from "@/components/premium/expandables";
+import PageBanner from "@/components/premium/page-banner";
 
 const links = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["HR", "IT", "MANAGER"] },
-  { href: "/employees", label: "Employees", icon: Users, roles: ["HR", "MANAGER"] },
-  { href: "/departments", label: "Departments", icon: Building2, roles: ["HR"] },
-  { href: "/onboarding", label: "Onboarding", icon: ClipboardCheck, roles: ["HR", "IT", "MANAGER"] },
-  { href: "/assets", label: "IT Assets", icon: Laptop, roles: ["HR", "IT"] },
-  { href: "/offboarding", label: "Offboarding", icon: UserMinus, roles: ["HR", "IT", "MANAGER"] },
-  { href: "/reports", label: "Reports", icon: FileBarChart, roles: ["HR", "IT"] },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, color: "#60a5fa", roles: ["HR", "IT", "MANAGER"] },
+  { href: "/employees", label: "Employees", icon: Users, color: "#22d3ee", roles: ["HR", "MANAGER"] },
+  { href: "/departments", label: "Departments", icon: Building2, color: "#a78bfa", roles: ["HR"] },
+  { href: "/onboarding", label: "Onboarding", icon: ClipboardCheck, color: "#34d399", roles: ["HR", "IT", "MANAGER"] },
+  { href: "/assets", label: "IT Assets", icon: Laptop, color: "#fbbf24", roles: ["HR", "IT"] },
+  { href: "/offboarding", label: "Offboarding", icon: UserMinus, color: "#fb923c", roles: ["HR", "IT", "MANAGER"] },
+  { href: "/reports", label: "Reports", icon: FileBarChart, color: "#bef264", roles: ["HR", "IT"] },
 ];
+
+const quickActions = {
+  HR: [
+    { label: "Add employee", href: "/employees/new", tone: "emerald", icon: <UserPlus className="h-4 w-4" /> },
+    { label: "Initiate exit", href: "/offboarding/new", tone: "orange", icon: <UserMinus className="h-4 w-4" /> },
+    { label: "IT assets", href: "/assets", tone: "amber", icon: <Laptop className="h-4 w-4" /> },
+  ],
+  IT: [
+    { label: "IT assets", href: "/assets", tone: "amber", icon: <Laptop className="h-4 w-4" /> },
+    { label: "Offboarding", href: "/offboarding", tone: "orange", icon: <UserMinus className="h-4 w-4" /> },
+  ],
+  MANAGER: [
+    { label: "Initiate exit", href: "/offboarding/new", tone: "orange", icon: <UserMinus className="h-4 w-4" /> },
+    { label: "Onboarding", href: "/onboarding", tone: "emerald", icon: <ClipboardCheck className="h-4 w-4" /> },
+  ],
+};
 
 const roleLabel = { HR: "HR Admin", IT: "IT Admin", MANAGER: "Manager" };
 
 function initials(name = "") {
-  const letters = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
-  return letters || "U";
-}
-
-function Avatar({ name, className = "" }) {
   return (
-    <div
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${className}`}
-      style={{
-        background: "linear-gradient(135deg, var(--brand-from), var(--brand-to))",
-      }}
-    >
-      {initials(name)}
-    </div>
-  );
-}
-
-function Brand() {
-  return (
-    <div className="flex items-center gap-3 px-5 py-5">
-      <div
-        className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-lg"
-        style={{
-          background: "linear-gradient(135deg, var(--brand-from), var(--brand-to))",
-        }}
-      >
-        <Briefcase className="h-5 w-5" />
-      </div>
-      <div className="leading-tight">
-        <p className="text-sm font-semibold text-white">Onboarding Portal</p>
-        <p className="text-[11px] text-slate-400">Employee lifecycle</p>
-      </div>
-    </div>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join("") || "U"
   );
 }
 
@@ -74,86 +63,65 @@ export default function AppShell({ user, signOutButton, children }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const visibleLinks = links.filter((l) => l.roles.includes(user.role));
-  const current = visibleLinks.find(
-    (l) => pathname === l.href || pathname.startsWith(l.href + "/")
-  );
+  const visible = links.filter((l) => l.roles.includes(user.role));
+  const isActive = (l) => pathname === l.href || pathname.startsWith(l.href + "/");
+  const current = visible.find(isActive);
 
   const sidebar = (
-    <div
-      className="flex h-full flex-col text-slate-300"
-      style={{
-        background: "linear-gradient(180deg, var(--side-from) 0%, var(--side-to) 100%)",
-      }}
-    >
-      <Brand />
+    <div className="flex h-full flex-col border-r border-white/10 bg-[#08080a]/85 backdrop-blur-2xl">
+      <div className="flex items-center gap-3 px-5 py-5">
+        <span className="fx-icon-chip !h-10 !w-10 !rounded-xl" data-tone="light">
+          <Briefcase className="h-5 w-5" />
+        </span>
+        <div className="leading-tight">
+          <p className="fx-display text-sm font-bold text-white">Onboarding Portal</p>
+          <p className="text-[11px] text-[#82828b]">Employee lifecycle</p>
+        </div>
+      </div>
 
-      <p className="px-5 pb-2 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Menu
-      </p>
-
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-        {visibleLinks.map((l) => {
-          const active = pathname === l.href || pathname.startsWith(l.href + "/");
+      <p className="fx-t-caption px-5 pb-2 pt-3">Menu</p>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3" aria-label="Main">
+        {visible.map((l) => {
           const Icon = l.icon;
           return (
             <Link
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                active
-                  ? "bg-white/10 text-white"
-                  : "text-slate-300 hover:bg-white/5 hover:text-white"
-              }`}
+              aria-current={isActive(l) ? "page" : undefined}
+              className="fx-navlink"
             >
-              {active && (
-                <span
-                  className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full"
-                  style={{ background: "var(--brand-from)" }}
-                />
-              )}
-              <Icon
-                className={`h-4 w-4 ${
-                  active ? "text-white" : "text-slate-400 group-hover:text-slate-200"
-                }`}
-              />
+              <Icon className="h-4 w-4" style={{ color: l.color }} />
               {l.label}
             </Link>
           );
         })}
       </nav>
 
-      <div className="m-3 flex items-center gap-3 rounded-xl bg-white/5 p-3">
-        <Avatar name={user.name} className="h-9 w-9 text-xs" />
+      <div className="m-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
+        <span className="fx-avatar !h-9 !w-9 !text-xs">{initials(user.name)}</span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-white">{user.name}</p>
-          <p className="text-xs text-slate-400">{roleLabel[user.role]}</p>
+          <p className="truncate text-sm font-semibold text-white">{user.name}</p>
+          <p className="text-xs text-[#82828b]">{roleLabel[user.role]}</p>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Desktop sidebar */}
-      <aside className="hidden h-screen w-64 shrink-0 md:sticky md:top-0 md:block">
-        {sidebar}
-      </aside>
+    <div className="fx-app flex min-h-screen">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 md:block">{sidebar}</aside>
 
-      {/* Mobile drawer */}
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
-          <div
-            className="absolute inset-0 bg-primary/50 backdrop-blur-sm"
-            onClick={() => setOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute left-0 top-0 h-full w-72 shadow-2xl">
             {sidebar}
             <button
+              type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="absolute right-3 top-4 rounded-md p-1 text-slate-300 hover:bg-white/10"
+              className="absolute right-3 top-4 rounded-full p-2 text-slate-300 hover:bg-white/10"
             >
               <X className="h-5 w-5" />
             </button>
@@ -162,35 +130,55 @@ export default function AppShell({ user, signOutButton, children }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-white/80 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#050506]/70 px-4 backdrop-blur-xl md:px-8">
           <div className="flex items-center gap-3">
             <button
-              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+              type="button"
+              className="rounded-full p-2 text-slate-200 hover:bg-white/10 md:hidden"
               onClick={() => setOpen(true)}
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="fx-display text-base font-semibold text-white">
               {current?.label ?? "Portal"}
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right leading-tight sm:block">
-              <p className="text-sm font-medium">{user.name}</p>
-              <p className="text-xs text-slate-500">{roleLabel[user.role]}</p>
+          <DropdownButton
+            label={user.name}
+            icon={<span className="fx-avatar">{initials(user.name)}</span>}
+            variant="glass"
+            tone="slate"
+            size="sm"
+            align="right"
+            hideLabelOnMobile
+          >
+            <div className="px-3 py-2">
+              <p className="text-sm font-semibold text-white">{user.name}</p>
+              <p className="text-xs text-[#82828b]">
+                {roleLabel[user.role]}
+                {user.email ? ` · ${user.email}` : ""}
+              </p>
             </div>
-            <Avatar name={user.name} className="h-9 w-9 text-xs" />
-            {signOutButton}
-          </div>
+            <div className="mt-1 border-t border-white/10 p-2">{signOutButton}</div>
+          </DropdownButton>
         </header>
 
         <main className="flex-1 p-4 md:p-8">
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+          <div className="mx-auto w-full max-w-7xl">
+            {!pathname.startsWith("/dashboard") && <PageBanner pathname={pathname} />}
+            {children}
+          </div>
         </main>
       </div>
+
+      <FloatingActions
+        items={[
+          ...(quickActions[user.role] ?? []),
+          { label: "Back to top", action: "top", tone: "slate", icon: <ArrowUp className="h-4 w-4" /> },
+        ]}
+      />
     </div>
   );
 }

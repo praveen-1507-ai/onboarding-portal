@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { auth, signOut } from "@/auth";
-import { Button } from "@/components/ui/button";
+import FxButton from "@/components/premium/button";
 import AppShell from "@/components/app-shell";
 
 export default async function DashboardLayout({ children }) {
@@ -14,9 +15,15 @@ export default async function DashboardLayout({ children }) {
         await signOut({ redirectTo: "/login" });
       }}
     >
-      <Button type="submit" variant="outline" size="sm">
+      <FxButton
+        type="submit"
+        tone="rose"
+        size="sm"
+        icon={<LogOut className="h-4 w-4" />}
+        className="w-full"
+      >
         Sign out
-      </Button>
+      </FxButton>
     </form>
   );
 

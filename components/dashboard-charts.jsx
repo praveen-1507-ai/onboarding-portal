@@ -16,14 +16,14 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const PALETTE = [
-  "#0f172a",
-  "#2563eb",
-  "#16a34a",
-  "#f59e0b",
-  "#9333ea",
-  "#ef4444",
-  "#0891b2",
-  "#64748b",
+   "#3b82f6",
+  "#34d399",
+  "#fbbf24",
+  "#a78bfa",
+  "#fb7185",
+  "#22d3ee",
+  "#fb923c",
+  "#bef264",
 ];
 
 function ChartCard({ title, note, empty, children }) {

@@ -5,9 +5,11 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const onLoginPage = nextUrl.pathname.startsWith("/login");
+      const path = nextUrl.pathname;
 
-      if (onLoginPage) {
+      if (path === "/") return true;
+
+      if (path.startsWith("/login")) {
         if (isLoggedIn) return Response.redirect(new URL("/dashboard", nextUrl));
         return true;
       }

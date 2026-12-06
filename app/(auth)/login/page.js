@@ -6,17 +6,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { signIn } from "next-auth/react";
-import {
-  Briefcase,
-  ClipboardCheck,
-  Laptop,
-  ShieldCheck,
-  Eye,
-  EyeOff,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ArrowLeft, Briefcase, Eye, EyeOff, Laptop, LogIn, ShieldCheck, Users } from "lucide-react";
+import FxButton from "@/components/premium/button";
+import SceneCarousel from "@/components/premium/scene-carousel";
+import { ExpandIconButton } from "@/components/premium/expandables";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Email is required").email("Enter a valid email"),
@@ -24,29 +17,11 @@ const loginSchema = z.object({
 });
 
 const demoAccounts = [
-  { label: "HR", email: "hr@company.com" },
-  { label: "IT", email: "it@company.com" },
-  { label: "Manager", email: "manager@company.com" },
+  { label: "HR", email: "hr@company.com", tone: "cyan", icon: <Users className="h-4 w-4" /> },
+  { label: "IT", email: "it@company.com", tone: "amber", icon: <Laptop className="h-4 w-4" /> },
+  { label: "Manager", email: "manager@company.com", tone: "violet", icon: <ShieldCheck className="h-4 w-4" /> },
 ];
 const DEMO_PASSWORD = "Password@123";
-
-const features = [
-  {
-    icon: ClipboardCheck,
-    title: "Guided onboarding",
-    text: "Checklists, documents and approvals in one place.",
-  },
-  {
-    icon: Laptop,
-    title: "Asset tracking",
-    text: "Allocate and recover laptops, cards and phones.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Role-based access",
-    text: "HR, IT and managers see only what they need.",
-  },
-];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -69,7 +44,6 @@ export default function LoginPage() {
   async function onSubmit(values) {
     setError("");
     const result = await signIn("credentials", { ...values, redirect: false });
-
     if (result?.error) {
       setError("Invalid email or password");
       return;
@@ -79,162 +53,128 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen">
-      {/* Brand panel */}
-      <section
-        className="relative hidden w-1/2 flex-col justify-between overflow-hidden p-12 text-white lg:flex"
-        style={{
-          background:
-            "linear-gradient(145deg, var(--side-from) 0%, var(--hero-from) 45%, var(--hero-to) 100%)",
-        }}
-      >
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+    <main className="relative flex min-h-screen items-center overflow-hidden text-white">
+      <div className="absolute left-5 top-5 z-20">
+        <ExpandIconButton
+          href="/"
+          native
+          tone="slate"
+          label="Back to home"
+          icon={<ArrowLeft className="h-5 w-5" />}
+        />
+      </div>
 
-        <div className="relative flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-xl shadow-lg"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--brand-from), var(--brand-to))",
-            }}
-          >
-            <Briefcase className="h-5 w-5" />
-          </div>
-          <span className="text-lg font-semibold">Onboarding Portal</span>
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="hidden lg:block">
+          <span className="fx-icon-chip mb-6" data-tone="light">
+            <Briefcase className="h-6 w-6" />
+          </span>
+          <h1 className="fx-t-h1">
+            Welcome<span className="text-[#3b82f6]">.</span>
+          </h1>
+          <p className="fx-text-gradient fx-display mb-8 mt-2 text-2xl font-semibold">
+            Sign in to your workspace
+          </p>
+          <SceneCarousel />
         </div>
 
-        <div className="relative space-y-8">
-          <div className="space-y-3">
-            <h1 className="text-4xl font-semibold leading-tight">
-              Onboarding and offboarding,
-              <br />
-              made simple.
-            </h1>
-            <p className="max-w-md text-indigo-100">
-              One platform for HR, IT and managers to welcome new joiners and
-              handle exits smoothly.
-            </p>
-          </div>
-
-          <ul className="space-y-5">
-            {features.map((f) => {
-              const Icon = f.icon;
-              return (
-                <li key={f.title} className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <p className="font-medium">{f.title}</p>
-                    <p className="text-sm text-indigo-100">{f.text}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <p className="relative text-xs text-indigo-200">
-          Employee Onboarding &amp; Offboarding Management System
-        </p>
-      </section>
-
-      {/* Form panel */}
-      <section className="flex flex-1 items-center justify-center bg-background p-6">
-        <div className="w-full max-w-md space-y-6 rounded-2xl border bg-white p-8 shadow-lg">
-          <div className="space-y-1 text-center">
-            <div
-              className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl text-white lg:hidden"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--brand-from), var(--brand-to))",
-              }}
-            >
-              <Briefcase className="h-5 w-5" />
-            </div>
-            <h2 className="text-2xl font-semibold">Welcome back</h2>
-            <p className="text-sm text-slate-500">
-              Sign in to your account to continue
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@company.com"
-                {...register("email")}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-600">{errors.email.message}</p>
-              )}
+        <div className="mx-auto w-full max-w-md">
+          <div className="fx-card space-y-6 p-8">
+            <div className="space-y-1 text-center">
+              <h2 className="fx-t-h2 !text-3xl">Sign in</h2>
+              <p className="fx-t-small">Use your HR, IT or manager account</p>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  className="pr-10"
-                  {...register("password")}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-sm font-semibold text-slate-200">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@company.com"
+                  aria-invalid={errors.email ? "true" : "false"}
+                  className="fx-input"
+                  {...register("email")}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
+                {errors.email && <p className="text-sm text-rose-300">{errors.email.message}</p>}
               </div>
-              {errors.password && (
-                <p className="text-sm text-red-600">{errors.password.message}</p>
-              )}
-            </div>
 
-            {error && (
-              <p className="rounded-md border border-red-200 bg-red-50 p-2 text-center text-sm text-red-600">
+              <div className="space-y-2">
+                <label htmlFor="password" className="text-sm font-semibold text-slate-200">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    aria-invalid={errors.password ? "true" : "false"}
+                    className="fx-input pr-12"
+                    {...register("password")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {errors.password && <p className="text-sm text-rose-300">{errors.password.message}</p>}
+              </div>
+
+              <p
+                role="alert"
+                aria-live="polite"
+                className={
+                  error
+                    ? "rounded-xl border border-rose-400/30 bg-rose-500/10 p-2.5 text-center text-sm text-rose-200"
+                    : "sr-only"
+                }
+              >
                 {error}
               </p>
-            )}
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Signing in..." : "Sign In"}
-            </Button>
-          </form>
+              <FxButton
+                type="submit"
+                tone="blue"
+                size="lg"
+                loading={isSubmitting}
+                icon={<LogIn className="h-4 w-4" />}
+                className="w-full"
+              >
+                {isSubmitting ? "Signing in..." : "Sign In"}
+              </FxButton>
+            </form>
 
-          <div className="space-y-2 border-t pt-4">
-            <p className="text-center text-xs uppercase tracking-wide text-slate-400">
-              Demo accounts
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {demoAccounts.map((a) => (
-                <Button
-                  key={a.label}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fillDemo(a.email)}
-                >
-                  {a.label}
-                </Button>
-              ))}
+            <div className="space-y-3 border-t border-white/10 pt-5">
+              <p className="fx-t-caption text-center">Demo accounts</p>
+              <div className="grid grid-cols-3 gap-2">
+                {demoAccounts.map((a) => (
+                  <FxButton
+                    key={a.label}
+                    variant="glass"
+                    tone={a.tone}
+                    size="sm"
+                    icon={a.icon}
+                    onClick={() => fillDemo(a.email)}
+                  >
+                    {a.label}
+                  </FxButton>
+                ))}
+              </div>
+              <p className="fx-t-small text-center text-xs">
+                Pick a role to fill the form, then press Sign In.
+              </p>
             </div>
-            <p className="text-center text-xs text-slate-400">
-              Click a role to fill the form, then press Sign In.
-            </p>
           </div>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

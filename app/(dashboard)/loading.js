@@ -1,13 +1,17 @@
 export default function Loading() {
   return (
-    <div className="animate-pulse space-y-6">
-      <div className="h-28 rounded-2xl bg-slate-200/70" />
+    <div className="space-y-6" role="status" aria-label="Loading">
+      <div className="fx-skel h-32" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-24 rounded-xl bg-slate-200/70" />
+          <div key={i} className="fx-skel h-24" />
         ))}
       </div>
-      <div className="h-64 rounded-xl bg-slate-200/70" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="fx-skel h-72" />
+        <div className="fx-skel h-72" />
+      </div>
+      <span className="sr-only">Loading…</span>
     </div>
   );
 }

@@ -1,5 +1,4 @@
 
-import Head from "next/head";
 import {
   Inter,
   Sora,
@@ -33,7 +32,6 @@ const sora = Sora({
   display: "swap",
 });
 
-/* Button fonts */
 const grotesk = Space_Grotesk({
   variable: "--font-grotesk",
   subsets: ["latin"],
@@ -120,7 +118,6 @@ export const metadata = {
   },
   description:
     "Employee onboarding and offboarding management system for HR, IT and managers.",
-
   verification: {
     google: "uMH8DjBtTQlSQIzD4DWv6MtFYXQVr-IAb0BOyQDB4fs",
   },
@@ -134,13 +131,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`dark ${fontVars}`}>
-  <head>
-    <meta
-      name="google-site-verification"
-      content="uMH8DjBtTQlSQIzD4DWv6MtFYXQVr-IAb0BOyQDB4fs"
-    />
-  </head>
-  <body className="antialiased">
+      <body className="antialiased">
         <AuroraBackground />
         {children}
         <ButtonPainter />

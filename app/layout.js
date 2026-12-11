@@ -41,6 +41,9 @@ export const metadata = {
   title: { default: "Onboarding Portal", template: "%s | Onboarding Portal" },
   description:
     "Employee onboarding and offboarding management for HR, IT and managers.",
+  verification: {
+  google: "uMH8DjBtTQlSQIzD4DWv6MtFYXQVr-IAb0BOyQDB4fs",
+},
 };
 
 export const viewport = { themeColor: "#050506", colorScheme: "dark" };

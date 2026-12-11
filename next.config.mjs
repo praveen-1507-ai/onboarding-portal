@@ -1,4 +1,7 @@
+
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
+const nextConfig = {
+  htmlLimitedBots: /.*/,
+};
 
 export default nextConfig;

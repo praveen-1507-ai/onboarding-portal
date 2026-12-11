@@ -131,6 +131,12 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`dark ${fontVars}`}>
+      <head>
+  <meta
+    name="google-site-verification"
+    content="uMH8DjBtTQlSQIzD4DWv6MtFYXQVr-IAb0BOyQDB4fs"
+  />
+</head>
       <body className="antialiased">
         <AuroraBackground />
         {children}

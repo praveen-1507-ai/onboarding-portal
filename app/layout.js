@@ -1,4 +1,5 @@
 
+import Head from "next/head";
 import {
   Inter,
   Sora,
@@ -133,7 +134,13 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`dark ${fontVars}`}>
-      <body className="antialiased">
+  <head>
+    <meta
+      name="google-site-verification"
+      content="uMH8DjBtTQlSQIzD4DWv6MtFYXQVr-IAb0BOyQDB4fs"
+    />
+  </head>
+  <body className="antialiased">
         <AuroraBackground />
         {children}
         <ButtonPainter />

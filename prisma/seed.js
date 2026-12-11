@@ -14,10 +14,10 @@ async function main() {
   ];
   for (const u of users) {
     await prisma.user.upsert({
-      where: { email: u.email },
-      update: {},
-      create: { ...u, passwordHash },
-    });
+  where: { email: u.email },
+  update: { ...u, passwordHash },
+  create: { ...u, passwordHash },
+});
   }
 
   // 2. Departments and designations

@@ -31,7 +31,16 @@ import {
 } from "@/components/premium/expandables";
 import { Accordion, FeatureTabs, FlowToggle } from "@/components/premium/interactive";
 
-export const metadata = { title: "Welcome" };
+
+export const metadata = {
+  title: "Welcome",
+  description:
+    "Employee onboarding and offboarding management system for HR, IT and managers.",
+  verification: {
+    google: "uMH8DjBtTQlSQIzD4DWv6MtFYXQVr-IAb0BOyQDB4fs",
+  },
+};
+
 
 const navLinks = [
   { href: "#features", label: "Features" },
